@@ -9,3 +9,4 @@ build
 *.log
 *.bak
 notes
+/backend/uploads/avatars/
