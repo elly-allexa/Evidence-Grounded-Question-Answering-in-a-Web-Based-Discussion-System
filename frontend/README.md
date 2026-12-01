@@ -1,73 +1,86 @@
-# React + TypeScript + Vite
+# MakeSense AI Forum — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend application for **MakeSense AI Forum**, a web-based discussion platform that integrates traditional forum interactions with evidence-grounded AI question answering.
 
-Currently, two official plugins are available:
+The application provides the user interface for discussions, document-based questions, AI-generated answers, and related user interactions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Technology Stack
 
-## React Compiler
+- **React 19** — User interface development
+- **TypeScript** — Type-safe application code
+- **Vite** — Development server and production builds
+- **React Router** — Client-side routing
+- **React Markdown** — Rendering Markdown content
+- **rehype-sanitize** — Sanitization of rendered Markdown HTML
+- **ESLint and Prettier** — Code quality and formatting
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Application Features
 
-## Expanding the ESLint configuration
+The frontend is designed to support:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Browsing and participating in discussion threads
+- Viewing nested comments and replies
+- User authentication and account interactions
+- Uploading and accessing supporting documents
+- Submitting questions for AI-assisted answering
+- Displaying AI-generated responses and source references
+- User notifications and related application interactions
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Development
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Prerequisites
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+- Node.js
+- npm
+- A configured MakeSense backend
+
+### Install Dependencies
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Start Development Server
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```bash
+npm run dev
 ```
+
+Vite will display the local development URL in the terminal.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+### Preview Production Build
+
+```bash
+npm run preview
+```
+
+### Code Quality
+
+```bash
+npm run lint
+npm run format:check
+```
+
+To format the code:
+
+```bash
+npm run format
+```
+
+## Backend Integration
+
+The frontend communicates with the MakeSense backend to access discussions, user information, documents, and AI-powered functionality.
+
+For API implementation and backend configuration, see the [Backend README](../backend/README.md).
+
+## Project Context
+
+This frontend is part of the bachelor's thesis *Evidence-Grounded Question Answering in a Web-Based Discussion System*, developed at the University of Zagreb, Faculty of Electrical Engineering and Computing (FER).
+
+For an overview of the complete system, see the [Main README](../README.md).
