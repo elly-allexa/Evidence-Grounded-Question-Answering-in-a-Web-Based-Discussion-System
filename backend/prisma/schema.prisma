@@ -1,0 +1,188 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum NotificationType {
+  THREAD_COMMENT
+  COMMENT_REPLY
+  AI_ANSWER_READY
+}
+
+enum AiJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  username      String    @unique
+  avatarUrl     String?
+  bio           String?
+  passwordHash  String?
+  role          Role      @default(USER)
+  aiJobs        AiJob[]
+  notifications Notification[]
+  isDeleted     Boolean   @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  threads  Thread[]
+  comments Comment[]
+}
+
+model Thread {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  aiAnswers AiAnswer[]
+  aiJobs    AiJob[]
+  sources   SourceDocument[]
+  comments  Comment[]
+}
+
+model Comment {
+  id        String  @id @default(uuid())
+  content   String
+  isDeleted Boolean @default(false)
+
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId String
+  thread   Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  threadId String
+
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  parentId String?
+  replies  Comment[] @relation("CommentReplies")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SourceDocument {
+  id          String @id @default(uuid())
+  threadId    String
+  thread      Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  title       String
+  type        String //"pdf", "webpage", "text"
+  contentText String // extracted text or pasted text for MVP
+
+  isDeleted        Boolean   @default(false)
+  deletedAt        DateTime?
+  deletionReason   String?
+  deletedByAdminId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chunks SourceChunk[]
+}
+
+model SourceChunk {
+  id    String         @id @default(uuid())
+  docId String
+  doc   SourceDocument @relation(fields: [docId], references: [id], onDelete: Cascade)
+
+  chunkIndex Int // for ordering chunks
+  text       String // the actual chunk text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([docId]) //for filtering later (by thread or document both)
+}
+
+model AiAnswer {
+  id       String @id @default(uuid())
+  threadId String
+  thread   Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  question       String
+  answer         String
+  provider       String
+  model          String
+  usedChunkCount Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  citations AiCitation[]
+
+  @@index([threadId])
+}
+
+model AiCitation {
+  id         String   @id @default(uuid())
+  aiAnswerId String
+  aiAnswer   AiAnswer @relation(fields: [aiAnswerId], references: [id], onDelete: Cascade)
+
+  sourceId    String
+  sourceTitle String
+  chunkId     String
+  chunkIndex  Int
+  quote       String
+
+  createdAt DateTime @default(now())
+
+  @@index([aiAnswerId])
+}
+
+model AiJob {
+  id        String      @id @default(uuid())
+  threadId  String
+  userId    String
+  question  String
+  limit     Int
+  status    AiJobStatus @default(QUEUED)
+  answerId  String?
+  error     String?
+
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([threadId])
+}
+
+model Notification {
+  id       String           @id @default(uuid())
+  userId   String
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type     NotificationType
+  title    String
+  message  String
+  link     String?
+  isRead   Boolean          @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

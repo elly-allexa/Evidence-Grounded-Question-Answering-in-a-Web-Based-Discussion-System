@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.*
+!.env.example
+.env.local
+dist
+build
+.DS_Store
+*.log
+*.bak
+notes
+/backend/uploads/avatars/
